@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متاهة الاستدامة</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root { --gold:#c9a84c; --dark:#0d1117; --card:#161b22; --border:#30363d; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+body{ font-family:'Tajawal',sans-serif; background:var(--dark); color:#e6edf3; min-height:100vh; overflow-x:hidden; }
+body::before{ content:''; position:fixed; inset:0; background:radial-gradient(ellipse at 20% 50%,rgba(16,185,129,.07) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(201,168,76,.07) 0%,transparent 60%); pointer-events:none; z-index:0; }
+
+/* STARS */
+.stars-bg{ position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+.star{ position:absolute; width:2px; height:2px; background:white; border-radius:50%; animation:twinkle var(--d) var(--delay) infinite alternate; }
+@keyframes twinkle{ from{opacity:.1} to{opacity:.8} }
+
+/* HEADER */
+.site-header{ position:relative; z-index:10; background:linear-gradient(135deg,#0d1117,#161b22); border-bottom:1px solid var(--gold); padding:1rem 2rem; display:flex; align-items:center; justify-content:space-between; }
+.header-logo{ font-family:'Amiri',serif; font-size:2rem; color:var(--gold); }
+.header-logo span{ color:#10b981; }
+.header-meta{ text-align:left; font-size:.75rem; color:#8b949e; line-height:1.6; }
+
+/* MAZE MAP */
+.maze-map{ position:relative; z-index:5; display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; padding:1.5rem 1rem .5rem; max-width:900px; margin:0 auto; }
+.door-node{ width:52px; height:52px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:.65rem; font-weight:700; border:2px solid; cursor:default; transition:all .3s; }
+.door-node.locked{ background:#1c2128; border-color:#30363d; color:#484f58; }
+.door-node.current{ border-color:#10b981; color:#10b981; background:rgba(16,185,129,.15); animation:pulse-node 1.5s infinite; }
+.door-node.done{ border-color:#10b981; background:rgba(16,185,129,.2); color:#10b981; }
+.door-node .door-num{ font-size:1rem; font-weight:900; }
+@keyframes pulse-node{ 0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.4)} 50%{box-shadow:0 0 0 8px rgba(16,185,129,0)} }
+.maze-connector{ width:20px; height:2px; background:#30363d; align-self:center; border-radius:2px; }
+.maze-connector.done-line{ background:#10b981; }
+
+/* START SCREEN */
+#start-screen{ position:relative; z-index:10; max-width:600px; margin:2rem auto; background:var(--card); border:1px solid var(--gold); border-radius:24px; padding:3rem 2rem; text-align:center; box-shadow:0 0 60px rgba(201,168,76,.1); }
+.maze-title{ font-family:'Amiri',serif; font-size:3.5rem; color:var(--gold); line-height:1.2; margin-bottom:.5rem; }
+.maze-subtitle{ color:#10b981; font-size:1.1rem; margin-bottom:2rem; }
+.start-input{ width:100%; padding:1rem 1.5rem; background:#0d1117; border:2px solid var(--border); border-radius:50px; color:#e6edf3; font-size:1.2rem; font-family:'Tajawal',sans-serif; text-align:center; outline:none; transition:border-color .3s; }
+.start-input:focus{ border-color:var(--gold); }
+.start-btn{ margin-top:1.5rem; background:linear-gradient(135deg,#10b981,#059669); color:white; border:none; border-radius:50px; padding:1rem 3rem; font-size:1.3rem; font-family:'Tajawal',sans-serif; font-weight:700; cursor:pointer; transition:all .3s; box-shadow:0 4px 20px rgba(16,185,129,.3); }
+.start-btn:hover{ transform:translateY(-2px); box-shadow:0 8px 30px rgba(16,185,129,.5); }
+
+/* DOOR SCREEN */
+#door-screen{ position:relative; z-index:10; max-width:800px; margin:1rem auto 3rem; padding:0 1rem; }
+.door-card{ border-radius:24px; padding:2rem; border:2px solid; box-shadow:0 0 40px rgba(0,0,0,.5); }
+.door-header{ display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; }
+.door-icon{ font-size:2.5rem; }
+.door-title-block h2{ font-family:'Amiri',serif; font-size:1.8rem; }
+.door-title-block p{ font-size:.85rem; opacity:.7; }
+.progress-track{ height:6px; background:var(--border); border-radius:3px; margin-bottom:1.5rem; overflow:hidden; }
+.progress-fill{ height:100%; border-radius:3px; transition:width .8s ease; }
+
+/* Images */
+.door-images{ display:grid; gap:.75rem; margin-bottom:1.5rem; border-radius:16px; overflow:hidden; }
+.door-images.one{ grid-template-columns:1fr; }
+.door-images.two{ grid-template-columns:1fr 1fr; }
+.door-images img{ width:100%; height:200px; object-fit:cover; display:block; }
+
+/* Verse */
+.verse-box{ background:rgba(0,0,0,.3); border-radius:16px; padding:1.5rem; margin-bottom:1.5rem; text-align:center; border:1px solid rgba(255,255,255,.1); }
+.verse-text{ font-family:'Amiri',serif; font-size:1.8rem; line-height:2; margin-bottom:.5rem; }
+.verse-ref{ font-size:.85rem; opacity:.6; }
+.listen-btn{ margin-top:.75rem; background:transparent; border:1px solid rgba(255,255,255,.2); border-radius:50px; padding:.4rem 1.2rem; color:inherit; font-family:'Tajawal',sans-serif; font-size:.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:.5rem; transition:all .3s; }
+.listen-btn:hover{ background:rgba(255,255,255,.1); }
+.listen-btn.playing{ border-color:#10b981; color:#10b981; }
+
+/* Question */
+.question-text{ font-size:1.2rem; font-weight:700; margin-bottom:1rem; line-height:1.7; }
+.options-grid{ display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+.option-btn{ background:rgba(0,0,0,.3); border:2px solid rgba(255,255,255,.1); border-radius:14px; padding:1rem; color:inherit; font-family:'Tajawal',sans-serif; font-size:1rem; cursor:pointer; transition:all .3s; text-align:right; line-height:1.5; }
+.option-btn:hover:not(:disabled){ border-color:rgba(255,255,255,.3); transform:translateY(-1px); }
+.option-btn.correct{ background:rgba(16,185,129,.2)!important; border-color:#10b981!important; }
+.option-btn.wrong{ background:rgba(239,68,68,.2)!important; border-color:#ef4444!important; }
+.option-btn:disabled{ cursor:not-allowed; }
+
+/* Hint */
+.hint-box{ margin-top:1rem; background:rgba(201,168,76,.1); border:1px solid rgba(201,168,76,.3); border-radius:12px; padding:1rem 1.25rem; font-size:.95rem; display:none; animation:fadeIn .4s; }
+.hint-box.show{ display:block; }
+.attempts-display{ display:flex; align-items:center; gap:.5rem; font-size:.9rem; color:#8b949e; margin-top:.75rem; flex-wrap:wrap; }
+
+/* Key overlay */
+.key-overlay{ position:fixed; inset:0; z-index:999; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.85); }
+.key-overlay.show{ display:flex; animation:fadeIn .3s; }
+.key-card{ background:var(--card); border-radius:24px; padding:3rem; text-align:center; border:2px solid var(--gold); box-shadow:0 0 80px rgba(201,168,76,.3); animation:zoomIn .4s; max-width:420px; width:90%; }
+.key-emoji{ font-size:5rem; animation:spinIn .8s ease; display:block; margin-bottom:.5rem; }
+.key-card h3{ font-family:'Amiri',serif; font-size:2rem; color:var(--gold); margin:.5rem 0; }
+.key-card p{ color:#8b949e; margin-bottom:1.5rem; line-height:1.6; }
+.next-door-btn{ background:linear-gradient(135deg,#10b981,#059669); color:white; border:none; border-radius:50px; padding:.8rem 2.5rem; font-size:1.1rem; font-family:'Tajawal',sans-serif; font-weight:700; cursor:pointer; transition:all .3s; }
+.next-door-btn:hover{ transform:scale(1.05); }
+
+/* END SCREEN */
+#end-screen{ position:relative; z-index:10; max-width:700px; margin:2rem auto; text-align:center; padding:0 1rem 3rem; }
+.trophy-box{ background:linear-gradient(135deg,#1c2128,#161b22); border:2px solid var(--gold); border-radius:24px; padding:3rem 2rem; box-shadow:0 0 80px rgba(201,168,76,.2); }
+.trophy-emoji{ font-size:6rem; display:block; animation:bounce 1s infinite alternate; }
+@keyframes bounce{ from{transform:translateY(0)} to{transform:translateY(-10px)} }
+.trophy-box h2{ font-family:'Amiri',serif; font-size:3rem; color:var(--gold); margin:1rem 0; }
+.score-display{ font-size:5rem; font-weight:900; color:#10b981; }
+.leaderboard{ margin-top:2rem; background:rgba(0,0,0,.3); border-radius:16px; overflow:hidden; }
+.lb-header{ background:rgba(201,168,76,.1); padding:.75rem 1.5rem; font-weight:700; color:var(--gold); border-bottom:1px solid rgba(201,168,76,.2); }
+.lb-row{ display:flex; align-items:center; gap:1rem; padding:.75rem 1.5rem; border-bottom:1px solid rgba(255,255,255,.05); }
+.lb-rank{ font-size:1.2rem; width:30px; }
+.lb-name{ flex:1; font-weight:600; }
+.lb-score{ color:#10b981; font-weight:700; }
+.lb-time{ color:#8b949e; font-size:.8rem; }
+.play-again-btn{ margin-top:2rem; background:linear-gradient(135deg,var(--gold),#a87d30); color:#0d1117; border:none; border-radius:50px; padding:1rem 3rem; font-size:1.2rem; font-family:'Tajawal',sans-serif; font-weight:900; cursor:pointer; transition:all .3s; }
+.play-again-btn:hover{ transform:scale(1.05); }
+.hidden{ display:none!important; }
+
+@keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+@keyframes zoomIn{ from{transform:scale(.8);opacity:0} to{transform:scale(1);opacity:1} }
+@keyframes spinIn{ from{transform:rotate(-20deg)scale(.5)} to{transform:rotate(0)scale(1)} }
+</style>
+</head>
+<body>
+
+<div class="stars-bg" id="stars"></div>
+
+<div class="site-header">
+  <div class="header-logo">متاهة <span>الاستدامة</span> 🌿</div>
+  <div class="header-meta">مدرسة مضب للبنات · الصف C3<br>برعاية الأستاذة فاطمة الحمدي</div>
+</div>
+
+<div class="maze-map" id="maze-map"></div>
+
+<!-- START -->
+<div id="start-screen">
+  <div style="font-size:4rem;margin-bottom:1rem">🗝️</div>
+  <h1 class="maze-title">متاهة الاستدامة</h1>
+  <p class="maze-subtitle">15 باباً · 15 آية قرآنية · رحلة نحو النور</p>
+  <p style="color:#8b949e;margin-bottom:2rem;font-size:.95rem">أجيبي على كل سؤال بشكل صحيح للحصول على مفتاح الباب التالي</p>
+  <input id="student-name" class="start-input" type="text" placeholder="✍️ أدخلي اسمك هنا">
+  <button class="start-btn" onclick="startMaze()"><i class="fas fa-door-open"></i> ابدئي الرحلة</button>
+  <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border)">
+    <p style="color:var(--gold);font-size:.9rem;margin-bottom:.5rem">🏆 لوحة الأبطال</p>
+    <div id="start-leaderboard" style="font-size:.85rem;color:#8b949e"></div>
+  </div>
+</div>
+
+<!-- DOOR -->
+<div id="door-screen" class="hidden">
+  <div class="door-card" id="door-card">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="door-header">
+      <div class="door-icon" id="door-icon"></div>
+      <div class="door-title-block"><h2 id="door-title"></h2><p id="door-subtitle"></p></div>
+    </div>
+    <div class="door-images" id="door-images"></div>
+    <div class="verse-box">
+      <div class="verse-text" id="verse-text"></div>
+      <div class="verse-ref" id="verse-ref"></div>
+      <button class="listen-btn" id="listen-btn" onclick="readVerse()"><i class="fas fa-volume-up"></i> استمعي للآية</button>
+    </div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="hint-box" id="hint-box"><i class="fas fa-lightbulb" style="color:var(--gold)"></i> <span id="hint-text"></span></div>
+    <div class="attempts-display" id="attempts-display"></div>
+  </div>
+</div>
+
+<!-- KEY OVERLAY -->
+<div class="key-overlay" id="key-overlay">
+  <div class="key-card">
+    <span class="key-emoji" id="key-emoji">🗝️</span>
+    <h3 id="key-title"></h3>
+    <p id="key-msg"></p>
+    <button class="next-door-btn" id="next-door-btn" onclick="nextDoor()"></button>
+  </div>
+</div>
+
+<!-- END -->
+<div id="end-screen" class="hidden">
+  <div class="trophy-box">
+    <span class="trophy-emoji">🏆</span>
+    <h2>اجتزتِ المتاهة!</h2>
+    <p id="end-name" style="color:#8b949e;font-size:1.1rem;margin-bottom:1rem"></p>
+    <div class="score-display" id="end-score"></div>
+    <p style="color:#8b949e">نقطة من أصل 15</p>
+    <p id="end-time" style="color:var(--gold);margin-top:.5rem;font-size:.9rem"></p>
+    <div class="leaderboard">
+      <div class="lb-header">🏆 لوحة الأبطال</div>
+      <div id="lb-rows"></div>
+    </div>
+    <button class="play-again-btn" onclick="playAgain()"><i class="fas fa-redo"></i> العبي مرة أخرى</button>
+  </div>
+</div>
+
+<script>
+const themes = [
+  {gradient:"linear-gradient(135deg,#0f2027,#203a43)",border:"#10b981",accent:"#10b981",icon:"🌱",name:"باب الأرض"},
+  {gradient:"linear-gradient(135deg,#1a0a2e,#2d1b69)",border:"#8b5cf6",accent:"#8b5cf6",icon:"🌙",name:"باب السماء"},
+  {gradient:"linear-gradient(135deg,#0d2137,#1e3a5f)",border:"#3b82f6",accent:"#3b82f6",icon:"💧",name:"باب الماء"},
+  {gradient:"linear-gradient(135deg,#1f1400,#3d2800)",border:"#f59e0b",accent:"#f59e0b",icon:"☀️",name:"باب النور"},
+  {gradient:"linear-gradient(135deg,#0a1f0a,#14401a)",border:"#22c55e",accent:"#22c55e",icon:"🌿",name:"باب الشجر"},
+  {gradient:"linear-gradient(135deg,#200a0a,#3d1414)",border:"#ef4444",accent:"#ef4444",icon:"🔥",name:"باب التحذير"},
+  {gradient:"linear-gradient(135deg,#0a1a20,#0e3040)",border:"#06b6d4",accent:"#06b6d4",icon:"🌊",name:"باب البحر"},
+  {gradient:"linear-gradient(135deg,#1a1a0a,#2e2e10)",border:"#eab308",accent:"#eab308",icon:"🌾",name:"باب الزرع"},
+  {gradient:"linear-gradient(135deg,#0f0f1f,#1e1e3f)",border:"#6366f1",accent:"#6366f1",icon:"⭐",name:"باب النجوم"},
+  {gradient:"linear-gradient(135deg,#001a0a,#003319)",border:"#10b981",accent:"#10b981",icon:"🦋",name:"باب الحياة"},
+  {gradient:"linear-gradient(135deg,#1a0f00,#331f00)",border:"#f97316",accent:"#f97316",icon:"🌅",name:"باب الفجر"},
+  {gradient:"linear-gradient(135deg,#00101a,#002033)",border:"#0ea5e9",accent:"#0ea5e9",icon:"❄️",name:"باب الثلج"},
+  {gradient:"linear-gradient(135deg,#0a000f,#1a0033)",border:"#a855f7",accent:"#a855f7",icon:"🌸",name:"باب الجمال"},
+  {gradient:"linear-gradient(135deg,#0f1a00,#1f3300)",border:"#84cc16",accent:"#84cc16",icon:"🌳",name:"باب الغابة"},
+  {gradient:"linear-gradient(135deg,#1a1000,#332000)",border:"#c9a84c",accent:"#c9a84c",icon:"🏆",name:"باب الختام"},
+];
+
+const doors = [
+  {
+    verse:"وَلَا تُفْسِدُوا فِي الْأَرْضِ بَعْدَ إِصْلَاحِهَا", ref:"سورة الأعراف: 56", topic:"النهي عن الإفساد في الأرض",
+    images:["https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80","https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=600&q=80"],
+    question:"ماذا تنهى هذه الآية الكريمة؟",
+    options:["الإفساد في الأرض بعد إصلاحها","الزراعة في المناطق الجافة","بناء المصانع في المدن","قطع الأشجار للحطب"], correct:0,
+    hint:"الآية تبدأ بـ 'لا تُفسدوا' — فكّري في معنى الإفساد في الطبيعة 🌿"
+  },
+  {
+    verse:"وَهُوَ الَّذِي جَعَلَكُمْ خَلَائِفَ الْأَرْضِ", ref:"سورة الأنعام: 165", topic:"الإنسان خليفة الأرض",
+    images:["https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=600&q=80"],
+    question:"ما مسؤولية الإنسان كخليفة في الأرض؟",
+    options:["عمارة الأرض والحفاظ عليها","استغلال الموارد دون حدود","السيطرة على الطبيعة","تحقيق الربح الاقتصادي فقط"], correct:0,
+    hint:"الخليفة هو من يحافظ على ما استُؤمن عليه 🌍"
+  },
+  {
+    verse:"وَسَخَّرَ لَكُم مَّا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ جَمِيعًا مِّنْهُ", ref:"سورة الجاثية: 13", topic:"تسخير الكون للإنسان",
+    images:["https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80","https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=600&q=80"],
+    question:"لماذا سخّر الله ما في السماوات والأرض للإنسان؟",
+    options:["ليستخدمها بحكمة ومسؤولية","ليستنزفها دون رقيب","ليبيعها للآخرين","لتحقيق النمو الصناعي"], correct:0,
+    hint:"التسخير نعمة تستوجب الشكر والحسن في الاستخدام ☀️"
+  },
+  {
+    verse:"ظَهَرَ الْفَسَادُ فِي الْبَرِّ وَالْبَحْرِ بِمَا كَسَبَتْ أَيْدِي النَّاسِ", ref:"سورة الروم: 41", topic:"التلوث البيئي",
+    images:["https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?w=600&q=80","https://images.unsplash.com/photo-1621451537084-482c73073a0f?w=600&q=80"],
+    question:"ما السبب الرئيسي للفساد في البر والبحر وفق الآية؟",
+    options:["أعمال الإنسان وتصرفاته","الكوارث الطبيعية","الحيوانات البرية","التغيرات المناخية الطبيعية"], correct:0,
+    hint:"الآية تقول 'بما كَسَبت أيدي الناس' — من المسؤول؟ 🤔"
+  },
+  {
+    verse:"وَلَا تُسْرِفُوا إِنَّهُ لَا يُحِبُّ الْمُسْرِفِينَ", ref:"سورة الأنعام: 141", topic:"الاعتدال وعدم الإسراف",
+    images:["https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=600&q=80"],
+    question:"كيف يرتبط النهي عن الإسراف بمفهوم الاستدامة؟",
+    options:["ترشيد الاستهلاك يحافظ على الموارد","الإسراف يزيد الإنتاج الاقتصادي","الإسراف في الطعام فقط مذموم","لا علاقة بين الأمرين"], correct:0,
+    hint:"الاستدامة تعني استخدام ما يكفي الحاضر دون الإضرار بالمستقبل 🌱"
+  },
+  {
+    verse:"وَأَنزَلْنَا مِنَ السَّمَاءِ مَاءً بِقَدَرٍ فَأَسْكَنَّاهُ فِي الْأَرْضِ", ref:"سورة المؤمنون: 18", topic:"نعمة الماء وحكمة التقدير",
+    images:["https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=600&q=80","https://images.unsplash.com/photo-1473773508845-188df298d2d1?w=600&q=80"],
+    question:"ما دلالة 'بِقَدَر' في الآية الكريمة؟",
+    options:["الماء نعمة محدودة تستوجب الترشيد","الماء لا ينضب أبداً","الماء يُنزل بلا حساب","المطر عشوائي بلا نظام"], correct:0,
+    hint:"كلمة 'بقَدَر' تعني بمقدار محدد — ما الذي يستوجب ذلك؟ 💧"
+  },
+  {
+    verse:"هُوَ أَنشَأَكُم مِّنَ الْأَرْضِ وَاسْتَعْمَرَكُمْ فِيهَا", ref:"سورة هود: 61", topic:"عمارة الأرض",
+    images:["https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=600&q=80"],
+    question:"ماذا يعني 'استعمركم فيها' في سياق الاستدامة؟",
+    options:["الله كلّفنا بعمارة الأرض والحفاظ عليها","السيطرة العسكرية على الأراضي","الاستثمار التجاري في الأرض","بناء أكبر عدد من المنشآت"], correct:0,
+    hint:"'استعمر' من العِمارة — أي البناء والإصلاح وليس التخريب 🏗️"
+  },
+  {
+    verse:"وَالَّذِينَ إِذَا أَنفَقُوا لَمْ يُسْرِفُوا وَلَمْ يَقْتُرُوا وَكَانَ بَيْنَ ذَٰلِكَ قَوَامًا", ref:"سورة الفرقان: 67", topic:"الاعتدال في الإنفاق",
+    images:["https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=600&q=80","https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=600&q=80"],
+    question:"ما 'القوام' الذي تدعو إليه الآية؟",
+    options:["التوازن بين الإسراف والتقتير","الإنفاق بلا حدود","التوقف عن الإنفاق كلياً","الادخار فقط دون إنفاق"], correct:0,
+    hint:"القوام = الوسط العادل — مثل الاستدامة تماماً ⚖️"
+  },
+  {
+    verse:"إِنَّ اللَّهَ لَا يُصْلِحُ عَمَلَ الْمُفْسِدِينَ", ref:"سورة يونس: 81", topic:"جزاء المفسدين",
+    images:["https://images.unsplash.com/photo-1498855926480-d98e83099315?w=600&q=80"],
+    question:"ما الرسالة التي تحملها هذه الآية للمحافظة على البيئة؟",
+    options:["الإفساد في الأرض لا يُبارك ولا يستمر","الله لا يهتم بشؤون البيئة","المفسدون سيُكافأون في النهاية","الطبيعة تصلح نفسها دائماً"], correct:0,
+    hint:"من يُفسد البيئة لن يُصلح — الله لا يبارك أعمال المفسدين 🌍"
+  },
+  {
+    verse:"أَوَلَمْ يَرَوْا أَنَّا نَسُوقُ الْمَاءَ إِلَى الْأَرْضِ الْجُرُزِ فَنُخْرِجُ بِهِ زَرْعًا", ref:"سورة السجدة: 27", topic:"إحياء الأرض بالماء",
+    images:["https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&q=80","https://images.unsplash.com/photo-1560493676-04071c5f467b?w=600&q=80"],
+    question:"ما العلاقة بين الآية والزراعة المستدامة؟",
+    options:["الماء أساس الحياة والزراعة المستدامة","الأرض الجافة لا تصلح للزراعة أبداً","الزراعة تعتمد على المصانع فقط","المطر يأتي بشكل عشوائي"], correct:0,
+    hint:"الأرض الجُرُز = الأرض الجافة — كيف أحياها الله؟ 🌾"
+  },
+  {
+    verse:"وَمِنَ الْمَاءِ كُلَّ شَيْءٍ حَيٍّ", ref:"سورة الأنبياء: 30", topic:"الماء أصل الحياة",
+    images:["https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?w=600&q=80"],
+    question:"لماذا تُعدّ هذه الآية دليلاً على أهمية المحافظة على الماء؟",
+    options:["لأن الماء أساس كل حياة على الأرض","لأن الماء يغطي كل الكرة الأرضية","لأن الماء يُعالج الأمراض","لأن الماء يُستخدم في الصناعة فقط"], correct:0,
+    hint:"كل شيء حيّ = كل الكائنات الحية — ما أهمية الماء إذن؟ 💧"
+  },
+  {
+    verse:"وَالْأَرْضَ مَدَدْنَاهَا وَأَلْقَيْنَا فِيهَا رَوَاسِيَ وَأَنبَتْنَا فِيهَا مِن كُلِّ شَيْءٍ مَّوْزُونٍ", ref:"سورة الحجر: 19", topic:"التوازن في الطبيعة",
+    images:["https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80","https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?w=600&q=80"],
+    question:"ما دلالة 'مَّوْزُونٍ' في الآية؟",
+    options:["كل شيء في الطبيعة بتوازن دقيق","الأرض مسطحة ومتساوية","الجبال توازن وزن الأرض فقط","النباتات لها وزن محدد"], correct:0,
+    hint:"موزون = بميزان دقيق — الطبيعة لها توازن بديع لا ينبغي كسره ⚖️"
+  },
+  {
+    verse:"وَلَا تَبْخَسُوا النَّاسَ أَشْيَاءَهُمْ وَلَا تَعْثَوْا فِي الْأَرْضِ مُفْسِدِينَ", ref:"سورة الشعراء: 183", topic:"النهي عن الإفساد والظلم",
+    images:["https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=600&q=80"],
+    question:"ما الذي تنهى عنه الآية فيما يخص الأرض؟",
+    options:["الإفساد في الأرض والإضرار بها","الزراعة دون إذن السلطات","البناء في المناطق الجبلية","استيراد المنتجات الزراعية"], correct:0,
+    hint:"'لا تعثوا في الأرض مفسدين' — العَثْو يعني التخريب والإفساد 🚫"
+  },
+  {
+    verse:"إِنَّ الْمُبَذِّرِينَ كَانُوا إِخْوَانَ الشَّيَاطِينِ", ref:"سورة الإسراء: 27", topic:"ذم التبذير",
+    images:["https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=80","https://images.unsplash.com/photo-1506617420156-8e4536971650?w=600&q=80"],
+    question:"كيف يرتبط ذم التبذير بمفهوم الاستدامة البيئية؟",
+    options:["التبذير يستنزف الموارد ويضر بالبيئة","التبذير في الطعام فقط مذموم","المبذّر يُعيد تدوير ما يهدره","لا علاقة بين التبذير والبيئة"], correct:0,
+    hint:"التبذير = الإهدار — وكل إهدار يعني استنزافاً للموارد الطبيعية 🌍"
+  },
+  {
+    verse:"إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ", ref:"سورة الرعد: 11", topic:"التغيير يبدأ من الفرد",
+    images:["https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=600&q=80"],
+    question:"ما رسالة الآية للأجيال الراغبة في حماية البيئة؟",
+    options:["التغيير البيئي يبدأ من قرار الفرد","الحكومات وحدها مسؤولة عن البيئة","التغيير مستحيل بدون تكنولوجيا متقدمة","الدول الكبرى تتحمل كل المسؤولية"], correct:0,
+    hint:"التغيير يبدأ من الداخل — من نفسك وسلوكك اليومي 🌱"
+  }
+];
+
+let studentName="", currentDoor=0, score=0, attempts=0, startTime=0, hintShown=false;
+
+/* Stars */
+(function(){
+  const c=document.getElementById("stars");
+  for(let i=0;i<80;i++){
+    const s=document.createElement("div"); s.className="star";
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--delay:${Math.random()*3}s`;
+    c.appendChild(s);
+  }
+})();
+
+/* Map */
+function buildMap(){
+  const map=document.getElementById("maze-map"); map.innerHTML="";
+  doors.forEach((_,i)=>{
+    const node=document.createElement("div");
+    node.className="door-node "+(i<currentDoor?"done":i===currentDoor?"current":"locked");
+    node.innerHTML=`<span class="door-num">${themes[i].icon}</span><span style="font-size:.6rem">${i+1}</span>`;
+    map.appendChild(node);
+    if(i<14){ const l=document.createElement("div"); l.className="maze-connector"+(i<currentDoor?" done-line":""); map.appendChild(l); }
+  });
+}
+
+/* Start leaderboard */
+(function(){
+  const lb=JSON.parse(localStorage.getItem("mazeLB")||"[]");
+  const el=document.getElementById("start-leaderboard");
+  if(!lb.length){el.textContent="لا توجد سجلات بعد — كوني الأولى! 🌟";return;}
+  el.innerHTML=lb.slice(0,5).map((e,i)=>`<div style="display:flex;gap:1rem;justify-content:center;margin:.25rem 0"><span>${["🥇","🥈","🥉","🏅","🏅"][i]}</span><span>${e.name}</span><span style="color:#10b981;font-weight:700">${e.score}/15</span></div>`).join("");
+})();
+
+buildMap();
+
+function startMaze(){
+  const n=document.getElementById("student-name").value.trim();
+  if(!n)return alert("يرجى إدخال اسمك أولاً");
+  studentName=n; startTime=Date.now(); currentDoor=0; score=0;
+  document.getElementById("start-screen").classList.add("hidden");
+  document.getElementById("door-screen").classList.remove("hidden");
+  buildMap(); loadDoor();
+}
+
+function loadDoor(){
+  attempts=0; hintShown=false;
+  const d=doors[currentDoor], t=themes[currentDoor];
+  const card=document.getElementById("door-card");
+  card.style.background=t.gradient; card.style.borderColor=t.border;
+  card.style.boxShadow=`0 0 60px ${t.accent}33`;
+
+  document.getElementById("progress-fill").style.width=((currentDoor/15)*100)+"%";
+  document.getElementById("progress-fill").style.background=`linear-gradient(90deg,${t.accent},${t.border})`;
+  document.getElementById("door-icon").textContent=t.icon;
+  document.getElementById("door-title").textContent=t.name;
+  document.getElementById("door-subtitle").textContent=`الباب ${currentDoor+1} من 15 · ${d.topic}`;
+
+  const imgDiv=document.getElementById("door-images");
+  imgDiv.className="door-images "+(d.images.length===1?"one":"two");
+  imgDiv.innerHTML=d.images.map(s=>`<img src="${s}" loading="lazy" onerror="this.src='https://picsum.photos/600/300'">`).join("");
+
+  document.getElementById("verse-text").textContent=d.verse;
+  document.getElementById("verse-ref").textContent=d.ref;
+  const lb=document.getElementById("listen-btn");
+  lb.classList.remove("playing");
+  lb.innerHTML='<i class="fas fa-volume-up"></i> استمعي للآية';
+
+  document.getElementById("question-text").textContent=d.question;
+
+  const opts=d.options.map((o,i)=>({text:o,idx:i}));
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
+  const grid=document.getElementById("options-grid"); grid.innerHTML="";
+  opts.forEach(o=>{
+    const btn=document.createElement("button"); btn.className="option-btn";
+    btn.textContent=o.text; btn.onclick=()=>checkAnswer(o.idx,btn);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById("hint-box").classList.remove("show");
+  document.getElementById("hint-text").textContent=d.hint;
+  document.getElementById("attempts-display").innerHTML="❤️❤️❤️ ثلاث محاولات";
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  buildMap();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function checkAnswer(idx,btn){
+  const d=doors[currentDoor];
+  const allBtns=document.querySelectorAll(".option-btn");
+
+  if(idx===d.correct){
+    btn.classList.add("correct");
+    allBtns.forEach(b=>{ b.disabled=true; });
+    score++;
+    setTimeout(()=>showKeyOverlay(true),600);
+  } else {
+    btn.classList.add("wrong"); btn.disabled=true;
+    attempts++;
+    const hearts="❤️".repeat(Math.max(0,3-attempts))+"🖤".repeat(Math.min(3,attempts));
+    document.getElementById("attempts-display").innerHTML=hearts+(attempts>=2?" — <span style='color:var(--gold)'>💡 تلميح متاح!</span>":"");
+    if(attempts>=2&&!hintShown){ hintShown=true; document.getElementById("hint-box").classList.add("show"); }
+    if(attempts>=3){
+      allBtns.forEach(b=>{ b.disabled=true; if(b.textContent===d.options[d.correct])b.classList.add("correct"); });
+      setTimeout(()=>showKeyOverlay(false),1000);
+    }
+  }
+}
+
+function showKeyOverlay(won){
+  const t=themes[currentDoor];
+  document.getElementById("key-emoji").textContent=won?"🗝️":"😔";
+  document.getElementById("key-title").textContent=won?"ممتاز! حصلتِ على المفتاح! 🎉":"لا بأس، واصلي!";
+  document.getElementById("key-msg").textContent=won?`فتحتِ ${t.name} بنجاح!`:`الإجابة: ${doors[currentDoor].options[doors[currentDoor].correct]}`;
+  document.getElementById("next-door-btn").textContent=currentDoor<14?(won?"الباب التالي ←":"استمري →"):"🏆 أكملي المتاهة!";
+  document.getElementById("key-overlay").classList.add("show");
+}
+
+function nextDoor(){
+  document.getElementById("key-overlay").classList.remove("show");
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  currentDoor++;
+  if(currentDoor>=15) showEnd(); else loadDoor();
+}
+
+function readVerse(){
+  if(!window.speechSynthesis)return alert("المتصفح لا يدعم قراءة النص");
+  const btn=document.getElementById("listen-btn");
+  if(speechSynthesis.speaking){ speechSynthesis.cancel(); btn.classList.remove("playing"); btn.innerHTML='<i class="fas fa-volume-up"></i> استمعي للآية'; return; }
+  const utt=new SpeechSynthesisUtterance(doors[currentDoor].verse);
+  utt.lang="ar-SA"; utt.rate=0.75; utt.pitch=1.1;
+  utt.onstart=()=>{ btn.classList.add("playing"); btn.innerHTML='<i class="fas fa-stop"></i> إيقاف'; };
+  utt.onend=()=>{ btn.classList.remove("playing"); btn.innerHTML='<i class="fas fa-volume-up"></i> استمعي للآية'; };
+  speechSynthesis.speak(utt);
+}
+
+function showEnd(){
+  document.getElementById("door-screen").classList.add("hidden");
+  document.getElementById("end-screen").classList.remove("hidden");
+  const elapsed=Math.round((Date.now()-startTime)/1000);
+  const mins=Math.floor(elapsed/60), secs=elapsed%60;
+  document.getElementById("end-name").textContent=`أحسنتِ يا ${studentName}!`;
+  document.getElementById("end-score").textContent=score;
+  document.getElementById("end-time").textContent=`⏱️ الوقت: ${mins} دقيقة و${secs} ثانية`;
+  let lb=JSON.parse(localStorage.getItem("mazeLB")||"[]");
+  lb.push({name:studentName,score,time:elapsed,date:new Date().toLocaleDateString("ar-SA")});
+  lb.sort((a,b)=>b.score-a.score||(a.time-b.time)); lb=lb.slice(0,10);
+  localStorage.setItem("mazeLB",JSON.stringify(lb));
+  const medals=["🥇","🥈","🥉"];
+  document.getElementById("lb-rows").innerHTML=lb.map((e,i)=>`<div class="lb-row"><span class="lb-rank">${medals[i]||"🏅"}</span><span class="lb-name">${e.name}</span><span class="lb-score">${e.score}/15</span><span class="lb-time">${Math.floor(e.time/60)}:${String(e.time%60).padStart(2,"0")}</span></div>`).join("");
+  buildMap(); window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function playAgain(){
+  currentDoor=0; score=0;
+  document.getElementById("end-screen").classList.add("hidden");
+  document.getElementById("start-screen").classList.remove("hidden");
+  buildMap();
+}
+</script>
+</body>
+</html>
